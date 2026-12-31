@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spada Office · AI 办公套件</title>
+  <link rel="icon" href="assets/favicon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="assets/spadaapi-mark.png" alt="spadaapi" />
+      <div class="brand-text"><span>spadaapi</span><strong>Spada Office</strong></div>
+    </div>
+    <div class="ws-label">工作台</div>
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-view="docqa">
+        <i class="ni">💬</i><span><b>文档问答</b><small>基于资料精准回答</small></span>
+      </button>
+      <button class="nav-item" data-view="ppt">
+        <i class="ni">📊</i><span><b>一句话 PPT</b><small>大纲直出可编辑 .pptx</small></span>
+      </button>
+      <button class="nav-item" data-view="convert">
+        <i class="ni">🔄</i><span><b>文档转换</b><small>Markdown / DOCX / HTML</small></span>
+      </button>
+      <button class="nav-item" data-view="templates">
+        <i class="ni">📁</i><span><b>办公模板</b><small>8 类常用文档</small></span>
+      </button>
+    </nav>
+    <div class="side-spacer"></div>
+    <div class="side-note">
+      <div class="sn-row"><span class="dot" id="statusDot"></span><span id="statusText">演示模式</span></div>
+      <button class="btn light sm" id="btnSideSettings">模型设置</button>
+    </div>
+    <div class="side-foot">Spada Office · MIT · <b>spadaapi</b></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="pageTitle">文档问答</h1>
+        <p id="pageSub">上传资料，基于原文回答问题并标注来源。</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill" id="modelPill">model: —</span>
+        <button class="btn ghost" id="btnTopSettings">接口与模型</button>
+      </div>
+    </header>
+
+    <!-- 1. Doc Q&A -->
+    <section class="view active" id="view-docqa">
+      <div class="docqa-grid">
+        <div class="card doc-lib">
+          <div class="card-head"><h3>文档库</h3><span class="hint" id="docStats">0 篇 · 0 段</span></div>
+          <div class="lib-actions">
+            <button class="btn primary sm" id="btnAddDoc">添加文档</button>
+            <label class="btn ghost sm file-btn">上传文件<input type="file" id="libFile" accept=".txt,.md,.markdown,.csv,.json" hidden /></label>
+          </div>
+          <div class="lib-docs" id="libDocs"></div>
+
+          <div class="lib-form" id="libForm" hidden>
+            <input type="text" id="docName" placeholder="文档名称" />
+            <textarea id="docText" rows="6" placeholder="粘贴文档内容，或先点上方「上传文件」"></textarea>
+            <div class="lib-form-actions">
+              <button class="btn ghost sm" id="btnDocCancel">取消</button>
+              <button class="btn primary sm" id="btnDocSave">加入索引</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card doc-chat">
+          <div class="chat-body" id="qaBody"></div>
+          <div class="qa-composer">
+            <input type="text" id="qaInput" placeholder="针对文档提问，例如：2026 年的核心目标是什么？" />
+            <button class="btn primary" id="btnAsk">提问</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. One-sentence PPT -->
+    <section class="view" id="view-ppt">
+      <div class="card ppt-bar">
+        <div class="ppt-field grow">
+          <span>一句话主题</span>
+          <input type="text" id="pptTopic" value="2026 年度产品规划：AI 办公套件从 0 到 1" />
+        </div>
+        <div class="ppt-field">
+          <span>页数</span>
+          <select id="pptCount"><option value="6">6 页</option><option value="8" selected>8 页</option><option value="10">10 页</option></select>
+        </div>
+        <div class="ppt-field">
+          <span>受众</span>
+          <select id="pptAudience"><option>公司管理层</option><option>投资人</option><option>团队成员</option><option>客户</option></select>
+        </div>
+        <div class="ppt-field">
+          <span>风格</span>
+          <select id="pptStyle"><option>商务简约</option><option>科技发布</option><option>清新教学</option></select>
+        </div>
+        <button class="btn primary" id="btnGenPpt">生成大纲</button>
+      </div>
+      <div class="ppt-grid">
+        <div class="card ppt-outline">
+          <div class="card-head"><h3>大纲编辑</h3><span class="hint">直接修改标题与要点</span></div>
+          <div class="outline-list" id="outlineList"></div>
+        </div>
+        <div class="card ppt-preview">
+          <div class="card-head">
+            <h3>幻灯片预览</h3>
+            <div class="head-actions">
+              <button class="btn ghost sm" id="btnPptMd">导出 Markdown</button>
+              <button class="btn primary sm" id="btnPptDownload">导出 .pptx</button>
+            </div>
+          </div>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Convert -->
+    <section class="view" id="view-convert">
+      <div class="convert-grid">
+        <div class="card">
+          <div class="card-head"><h3>源文档（Markdown / 文本）</h3><label class="btn ghost sm file-btn">载入文件<input type="file" id="cvFile" accept=".md,.markdown,.txt,.csv,.json" hidden /></label></div>
+          <textarea id="cvSource" rows="19" spellcheck="false"></textarea>
+          <div class="convert-ops">
+            <span class="hint">目标格式</span>
+            <div class="segs" id="cvTarget">
+              <button class="on" data-f="html">HTML</button><button data-f="docx">DOCX</button><button data-f="txt">纯文本</button>
+            </div>
+            <button class="btn primary" id="btnConvert">转换并下载</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>预览</h3><span class="hint" id="cvMeta">—</span></div>
+          <div class="cv-preview" id="cvPreview"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Templates -->
+    <section class="view" id="view-templates">
+      <div class="tpl-grid" id="tplGrid"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-mask" id="settingsModal" hidden>
+  <div class="modal" role="dialog" aria-label="模型与接口设置">
+    <div class="modal-head">
+      <div><h3>模型与接口设置</h3><p>兼容 OpenAI 与 Anthropic 协议，可接入任意第三方模型服务。</p></div>
+      <button class="icon-btn" id="btnCloseSettings">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="field"><span>接口地址 Base URL</span><input type="text" id="cfgBaseUrl" placeholder="https://spadaapi.com/v1" spellcheck="false" /></label>
+      <div class="field-row">
+        <label class="field"><span>协议格式</span>
+          <select id="cfgApiStyle"><option value="openai">OpenAI 兼容（/chat/completions）</option><option value="anthropic">Anthropic 兼容（/messages）</option></select>
+        </label>
+        <label class="field"><span>API Key</span><input type="password" id="cfgApiKey" placeholder="sk-…（仅保存在本机浏览器）" autocomplete="off" spellcheck="false" /></label>
+      </div>
+      <div class="field-row">
+        <label class="field grow"><span>模型名称</span><input type="text" id="cfgModel" placeholder="gpt-4o-mini / claude-sonnet-4-5" list="modelList" spellcheck="false" /><datalist id="modelList"></datalist></label>
+        <button class="btn ghost fetch-btn" id="btnFetchModels">拉取模型列表</button>
+      </div>
+      <div class="field-row three">
+        <label class="field"><span>temperature <b id="lblTemp">0.4</b></span><input type="range" id="cfgTemperature" min="0" max="2" step="0.1" /></label>
+        <label class="field"><span>top_p <b id="lblTopP">1.0</b></span><input type="range" id="cfgTopP" min="0.1" max="1" step="0.05" /></label>
+        <label class="field"><span>最大输出 tokens</span><input type="number" id="cfgMaxTokens" min="256" max="32768" step="256" /></label>
+      </div>
+      <label class="field"><span>系统提示词（追加到每次调用）</span><textarea id="cfgSystem" rows="2" placeholder="可选"></textarea></label>
+      <div class="modal-msg" id="settingsMsg"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="btnTestConn">测试连接</button><div class="spacer"></div>
+      <button class="btn ghost" id="btnResetCfg">恢复默认</button>
+      <button class="btn primary" id="btnSaveCfg">保存设置</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
