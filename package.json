@@ -1,0 +1,27 @@
+{
+  "name": "spada-office",
+  "version": "1.0.0",
+  "private": false,
+  "description": "AI office suite: document Q&A, one-sentence slide decks (real .pptx export), document conversion and templates.",
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "server.js",
+  "port": 8785,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ai",
+    "open-source",
+    "spadaapi",
+    "openai-compatible",
+    "llm"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/spadaapi/spada-office"
+  }
+}
